@@ -20,3 +20,4 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/*.test.js
+      - run: bash tests/systemd.sh

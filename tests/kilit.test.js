@@ -68,6 +68,21 @@ test('durum dosyası kaybolduysa denetleyici gerçek kipte sessizce başlamaz', 
   const r = spawnSync(N, [path.join(__dirname, '../bin/denetleyici.js'), '--ayar', f, '--gercek', '--port', '0'], { env: { TAHLIYE_ANAHTAR: ana }, encoding: 'utf8', timeout: 5000 }); assert.equal(r.status, 1); assert.match(r.stderr, /Durum dosyası bulunamadı/);
 });
 
+test('kopya doğrulanmadan ve eski tarafın erişimi kesilmeden Ankara açılmaz; sıra: kopyala, doğrula, kes, aç', async (t) => {
+  const k = klasor(t), f = path.join(k, 'sira'), yaz = (x, kod = 0) => komut(`require('fs').appendFileSync(${JSON.stringify(f)},'${x} ');process.exit(${kod})`);
+  const d = new Denetleyici(ayar(k, { kopyala: yaz('kopyala'), durdur: yaz('durdur'), dogrula: yaz('dogrula'), kes: yaz('kes'), ac: yaz('ac') }), { ana, gercek: true }); yak(d); await git(d);
+  assert.equal(fs.readFileSync(f, 'utf8').trim(), 'kopyala durdur kopyala dogrula kes ac');
+  for (const [ad, re] of [['dogrula', /aynı çıkmadı/], ['kes', /erişimi kesilemedi/]]) {
+    const y = [], e = new Denetleyici(ayar(klasor(t), { [ad]: komut('process.exit(1)') }), { ana, gercek: true, yaz: (m) => y.push(m) }); yak(e); await git(e, 'insan');
+    assert.ok(y.some((m) => m.startsWith('DİKKAT db') && re.test(m)), ad); assert.deepEqual([ist(e), ank(e)], [false, false]);
+  }
+  assert.throws(() => denetle(ayar(k, { kes: 'iptables -F' })), /kes komutu/);
+});
+test('denetleyici yeniden başlayınca eski operatör mesajı tekrar oynatılamaz', (t) => {
+  let z = 1000; const a = ayar(klasor(t)), s = { ana, gercek: true, saat: () => z }, d = new Denetleyici(a, s), g = JSON.stringify({ id: 'operator', komut: 'devam', zaman: 1001, sira: 10 ** 9 }), i = imza(anahtar(ana, 'operator'), g);
+  z = 1001; assert.equal(d.al(g, i), null); z = 1005; assert.equal(new Denetleyici(a, s).al(g, i), 'zamanı eski');
+});
+
 /* ---------- veri farkı ölçümü ---------- */
 const olcen = (t, ek) => { const k = klasor(t), f = path.join(k, 'fark'); let z = 1000; const y = [], d = new Denetleyici(ayar(k, { mb: 1000, olc: komut(`process.stdout.write(require('fs').readFileSync(${JSON.stringify(f)},'utf8'))`), ...ek }), { ana, gercek: true, saat: () => z, yaz: (m) => y.push(m) }); return { d, y, h: d.h.get('db'), yaz: (x) => fs.writeFileSync(f, String(x)), ileri: (s) => { z += s; } }; };
 test('fark ölçülür, yazma hızı çıkarılır ve taşıma süresine katılır', async (t) => {

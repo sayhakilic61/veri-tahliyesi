@@ -1,0 +1,179 @@
+{
+  "bantMB": 1000,
+  "durumDosyasi": "/var/lib/tahliye/durum.json",
+  "esikler": {
+    "isi": {
+      "uyari": 40,
+      "alarm": 57
+    },
+    "duman": {
+      "uyari": 0.1,
+      "alarm": 0.6
+    },
+    "sarsinti": {
+      "uyari": 0.05,
+      "alarm": 0.18
+    }
+  },
+  "kabinler": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "A2",
+      "x": 1,
+      "y": 0
+    }
+  ],
+  "sensorler": [
+    {
+      "id": "isi-A1",
+      "tur": "isi",
+      "kabin": "A1"
+    },
+    {
+      "id": "duman-A1",
+      "tur": "duman",
+      "kabin": "A1"
+    },
+    {
+      "id": "isi-A2",
+      "tur": "isi",
+      "kabin": "A2"
+    },
+    {
+      "id": "sar-1",
+      "tur": "sarsinti"
+    },
+    {
+      "id": "sar-2",
+      "tur": "sarsinti"
+    },
+    {
+      "id": "sar-3",
+      "tur": "sarsinti"
+    },
+    {
+      "id": "ups-1",
+      "tur": "ups"
+    },
+    {
+      "id": "ups-2",
+      "tur": "ups"
+    }
+  ],
+  "hizmetler": [
+    {
+      "id": "kimlik",
+      "kabin": "A1",
+      "onem": 5,
+      "mb": 1500,
+      "bagli": [],
+      "kopyala": [
+        "rsync",
+        "-a",
+        "--delete",
+        "--partial",
+        "yedek@istanbul.ornek:/srv/kimlik/",
+        "/srv/kimlik/"
+      ],
+      "durdur": [
+        "ssh",
+        "yedek@istanbul.ornek",
+        "sudo",
+        "systemctl",
+        "stop",
+        "kimlik"
+      ],
+      "ac": [
+        "sudo",
+        "systemctl",
+        "start",
+        "kimlik"
+      ],
+      "saglik": [
+        "curl",
+        "-fsS",
+        "--max-time",
+        "3",
+        "http://127.0.0.1:8080/kimlik/saglik"
+      ]
+    },
+    {
+      "id": "odeme",
+      "kabin": "A2",
+      "onem": 5,
+      "mb": 42000,
+      "bagli": [
+        "kimlik"
+      ],
+      "kopyala": [
+        "rsync",
+        "-a",
+        "--delete",
+        "--partial",
+        "yedek@istanbul.ornek:/srv/odeme/",
+        "/srv/odeme/"
+      ],
+      "durdur": [
+        "ssh",
+        "yedek@istanbul.ornek",
+        "sudo",
+        "systemctl",
+        "stop",
+        "odeme"
+      ],
+      "ac": [
+        "sudo",
+        "systemctl",
+        "start",
+        "odeme"
+      ],
+      "saglik": [
+        "curl",
+        "-fsS",
+        "--max-time",
+        "3",
+        "http://127.0.0.1:8080/odeme/saglik"
+      ]
+    },
+    {
+      "id": "arsiv",
+      "kabin": "A2",
+      "onem": 1,
+      "mb": 380000,
+      "bagli": [],
+      "kopyala": [
+        "rsync",
+        "-a",
+        "--delete",
+        "--partial",
+        "yedek@istanbul.ornek:/srv/arsiv/",
+        "/srv/arsiv/"
+      ],
+      "durdur": [
+        "ssh",
+        "yedek@istanbul.ornek",
+        "sudo",
+        "systemctl",
+        "stop",
+        "arsiv"
+      ],
+      "ac": [
+        "sudo",
+        "systemctl",
+        "start",
+        "arsiv"
+      ],
+      "saglik": [
+        "curl",
+        "-fsS",
+        "--max-time",
+        "3",
+        "http://127.0.0.1:8080/arsiv/saglik"
+      ]
+    }
+  ]
+}

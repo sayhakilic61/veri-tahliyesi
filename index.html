@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="İstanbul'daki veri merkezinde yangın ya da deprem olunca en önemli hizmetleri kendiliğinden Ankara'ya taşıyan otomasyon.">
+<title>Veri Tahliyesi</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <h1>Veri Tahliyesi</h1>
+  <p>İstanbul'daki sunucu odası yanarken en önemli hizmetler Ankara'da kendiliğinden açılır.</p>
+  <div class="tabs" role="group" aria-label="Olay seç" id="tabs"></div>
+</header>
+<section class="scene">
+  <p id="now" role="status"></p>
+  <canvas id="c" role="img" aria-label="İstanbul ve Ankara veri merkezleri; hizmetler İstanbul'dan Ankara'ya taşınıyor"></canvas>
+  <div class="play"><button id="pp" type="button" aria-label="Duraklat">❚❚</button><input id="time" type="range" min="0" max="400" value="0" aria-label="Zaman"><output id="clock"></output></div>
+</section>
+<main>
+  <section class="opts">
+    <div><label for="bw">İstanbul ile Ankara arasındaki hat <output id="bwo"></output></label><input id="bw" type="range" min="0" max="6" value="4"></div>
+    <div class="sw" role="group" aria-label="Taşıma sırası"><button id="o1" type="button">Önem ve süreye göre</button><button id="o0" type="button">Kabin sırasıyla</button></div>
+  </section>
+  <h2 id="res"></h2>
+  <ul id="list"></ul>
+  <section><h2>Ne oldu?</h2><ol id="log"></ol></section>
+  <section class="use">
+    <h2>Bu yalnızca bir gösterim değil</h2>
+    <p>Depodaki denetleyici, imzalı sensör ölçümlerini dinler ve senin komutlarını çalıştırır: kopyala, İstanbul'da kapat, son farkı al, Ankara'da aç, yanıt verdiğini doğrula.</p>
+    <pre>git clone https://github.com/sayhakilic61/veri-tahliyesi
+node ornek/dene.js</pre>
+    <p>Bu komut bilgisayarında küçük bir İstanbul ve Ankara kurar, çalışan üç uygulamayı gerçekten taşır.</p>
+    <p><a href="https://github.com/sayhakilic61/veri-tahliyesi">Kurulum, testler ve sınırlar GitHub'da</a></p>
+  </section>
+  <p class="soft">Kurum, veri miktarları ve yangının yayılma hızı uydurmadır. Eşikler örnektir; gerçek tesiste uzmanlar belirlemelidir. Can güvenliği önce gelir: yangın alarmı, söndürme sistemi ve 112'nin yerini tutmaz.</p>
+</main>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

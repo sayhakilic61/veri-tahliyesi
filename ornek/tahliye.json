@@ -1,6 +1,7 @@
 {
   "bantMB": 1000,
   "durumDosyasi": "/var/lib/tahliye/durum.json",
+  "olcAralik": 30,
   "esikler": {
     "isi": {
       "uyari": 40,
@@ -99,6 +100,12 @@
         "--max-time",
         "3",
         "http://127.0.0.1:8080/kimlik/saglik"
+      ],
+      "olc": [
+        "node",
+        "ornek/olc-rsync.js",
+        "yedek@istanbul.ornek:/srv/kimlik/",
+        "/srv/kimlik/"
       ]
     },
     {
@@ -137,6 +144,12 @@
         "--max-time",
         "3",
         "http://127.0.0.1:8080/odeme/saglik"
+      ],
+      "olc": [
+        "node",
+        "ornek/olc-rsync.js",
+        "yedek@istanbul.ornek:/srv/odeme/",
+        "/srv/odeme/"
       ]
     },
     {
@@ -173,6 +186,12 @@
         "--max-time",
         "3",
         "http://127.0.0.1:8080/arsiv/saglik"
+      ],
+      "olc": [
+        "node",
+        "ornek/olc-rsync.js",
+        "yedek@istanbul.ornek:/srv/arsiv/",
+        "/srv/arsiv/"
       ]
     }
   ]

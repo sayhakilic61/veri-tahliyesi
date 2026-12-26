@@ -1,0 +1,69 @@
+Veri Tahliyesi Kullanım Lisansı — Veri Tahliyesi Use License
+
+Telif Hakkı (c) 2026 Sayha Kılıç. Aşağıda açıkça verilmeyen bütün haklar saklıdır.
+
+TÜRKÇE
+------
+SERBEST: Bu yazılımı ücretsiz olarak indirebilir, kurabilir, çalıştırabilir ve
+kendi uygulamanıza (ticari olanlar dahil) değiştirmeden bağımlılık olarak
+ekleyebilirsiniz. Uygulamanızla birlikte dağıtırken bu LICENSE dosyasını ve
+telif satırını korumanız yeterlidir. Kendi kullanımınız için ayar yapabilir,
+hata bildirebilir ve bu depoya katkı önerebilirsiniz.
+
+İZNE BAĞLI: Telif hakkı sahibinin önceden yazılı izni olmadan bu yazılımı veya
+değiştirilmiş halini ayrı bir ürün ya da depo olarak yayımlamak, satmak, kendi
+eseriniz gibi göstermek, telif ve lisans bilgilerini kaldırmak yasaktır.
+
+Bu yazılım "OLDUĞU GİBİ" sunulur; açık veya zımni hiçbir garanti verilmez.
+Kullanımından doğan sonuçlardan telif hakkı sahibi sorumlu tutulamaz.
+
+ENGLISH
+-------
+ALLOWED: You may download, install, run and integrate this software, unmodified,
+as a dependency in your own applications (including commercial ones) free of
+charge, provided this LICENSE file and the copyright line stay with it.
+
+NOT ALLOWED without the prior written permission of the copyright holder:
+publishing or selling this software or a modified version of it as a separate
+product or repository, presenting it as your own work, or removing copyright and
+license notices. All rights not expressly granted are reserved.
+
+This software is provided "AS IS", without warranty of any kind, and the
+copyright holder is not liable for any damages arising from its use.
+
+İzin / Permission:  sayha_61@hotmail.com
+
+HUKUKİ UYARI / LEGAL NOTICE
+---------------------------
+Bu depo 5846 sayılı Fikir ve Sanat Eserleri Kanunu (FSEK) kapsamında eser
+olarak korunur. Yukarıda verilen izin dışında yapılan ihlallerde özetle:
+
+- FSEK m. 71/1-1: Eseri izinsiz işlemek, çoğaltmak, değiştirmek, dağıtmak veya
+  yayımlamak: 1 yıldan 5 yıla kadar hapis veya adli para cezası.
+- FSEK m. 71/1-2: Başkasının eserine kendi eseriymiş gibi ad koymak: 6 aydan
+  2 yıla kadar hapis veya adli para cezası. Fiil eser dağıtılarak veya
+  yayımlanarak işlenirse üst sınır 5 yıl hapistir ve adli para cezasına
+  hükmolunamaz.
+- FSEK m. 71/1-3: Kaynak göstermeden alıntı yapmak: 6 aydan 2 yıla kadar hapis
+  veya adli para cezası.
+- FSEK m. 68: Hak sahibi, sözleşme yapılmış olsaydı isteyebileceği bedelin en
+  çok üç katını talep edebilir.
+- FSEK m. 69 ve 70: Tecavüzün önlenmesi ile maddi ve manevi tazminat davaları.
+- FSEK m. 75: m. 71 ve 72'deki suçların soruşturulması ve kovuşturulması
+  şikâyete bağlıdır. Hak sahibi şikâyet ve dava haklarını saklı tutar.
+
+Bu bölüm bilgilendirme amaçlı özettir; esas olan kanunun yürürlükteki metnidir:
+https://www.mevzuat.gov.tr (5846 sayılı Kanun)
+
+Under Turkish Law No. 5846, use of this work beyond the permission granted above may lead to criminal and civil liability. The
+copyright holder reserves all such rights.
+
+İSTİSNALAR / EXCEPTIONS
+-----------------------
+- GitHub Hizmet Koşulları'nın kullanıcılara tanıdığı görüntüleme ve GitHub
+  içinde fork etme hakları ile kanundaki istisnalar saklıdır.
+- Üçüncü taraf bileşenler kendi lisanslarına tabidir.
+- Rights granted by the GitHub Terms of Service and by law are unaffected.
+  Third-party components remain under their own licenses.
+- Yazarın yayımladığı canlı web sayfasını ziyaretçi olarak kullanmak serbesttir.
+  Visitors may freely use the live web page published by the author.

@@ -19,7 +19,7 @@ test('uçtan uca: gerçek süreçler gerçek verileriyle Ankara\'ya taşınır, 
       assert.equal(await k.sor(h.p1), null, 'İstanbul kapalı olmalı'); assert.equal((await k.sor(h.p2)).yer, 'ankara');
       const i = fs.readFileSync(path.join(h.ist, 'defter.txt'), 'utf8'), a = fs.readFileSync(path.join(h.ank, 'defter.txt'), 'utf8'); assert.ok(a.startsWith(i) && i.length > 10); assert.deepEqual(fs.readFileSync(path.join(h.ist, 'veri.bin')), fs.readFileSync(path.join(h.ank, 'veri.bin')));
     }
-    const s = (x) => olay.findIndex((o) => o.startsWith(x + ' Ankara')); assert.ok(s('kimlik') < s('odeme') && s('odeme') < s('arsiv'));
+    const s = (x) => olay.findIndex((o) => o.startsWith(x)); assert.ok(s("kimlik İstanbul'da kapandı") < s("odeme İstanbul'da kapandı") && s("odeme İstanbul'da kapandı") < s("arsiv İstanbul'da kapandı"), olay.join('\n')); assert.ok(s("kimlik Ankara'da açıldı") < s("odeme Ankara'da açıldı"));
   } finally { k.kapat(); }
 });
 test('sahte, eski ve yinelenen mesaj reddedilir; bir sensörün anahtarı başkasının yerine geçmez', () => {

@@ -8,7 +8,7 @@
 
 **İzle:** https://sayhakilic61.github.io/veri-tahliyesi/
 
-> **EN:** Sensor-triggered data-centre evacuation. Votes on fire, seismic and UPS readings, estimates how long each rack has left, moves the most valuable services first, fences the old site and starts them in the other city. Includes a real controller with signed sensor input, dry-run by default, and an end-to-end test that moves live processes.
+> **EN:** Sensor-triggered data-centre evacuation. Votes on fire, seismic and UPS readings, estimates how long each rack has left, moves the most valuable services first, locks them at the old site and starts them in the other city. Both sites ask the controller for a signed permission before starting a service, so a rebooted old server stays closed. Includes a real controller with signed sensor input, dry-run by default, and an end-to-end test that moves live processes.
 
 ![İstanbul'daki kabinler yanarken hizmetler Ankara'da açılıyor](docs/ekran.png)
 
@@ -20,13 +20,15 @@ flowchart LR
     O -->|bir| K[Şüphe: önden kopyala,<br/>hiçbir şeyi kapatma]
     O -->|iki ya da fazla| P[Teyit: her kabinin<br/>kalan süresini tahmin et]
     P --> E[Yetişebilecek en değerli<br/>hizmetleri seç]
-    E --> F[İstanbul'da kapat,<br/>son farkı al]
+    E --> F[Kilitle, İstanbul'da kapat,<br/>son farkı al]
     F --> A[Ankara'da aç,<br/>yanıtını doğrula]
 ```
 
 - **Önem tek başına yetmez.** Çok önemli ama yetişmeyecek bir hizmet, kurtulabilecek beş hizmetin yolunu kesebilir. Plan önemi, kabinin ateşe uzaklığını, veri miktarını ve hizmetlerin birbirine bağını birlikte hesaplar. 14 hizmete kadar en iyi planı bulur; 400 rastgele durumda kaba kuvvetle karşılaştırılmıştır.
 - **Bozuk sensör felaket başlatmaz.** Tek sensör ne ölçerse ölçsün yalnızca önden kopyalama başlar.
-- **Hizmet iki şehirde birden çalışmaz.** İstanbul'da kapandığı doğrulanmadan Ankara'da açılmaz.
+- **Ankara, İstanbul kapanmadan açılmaz.** Kapandığı doğrulanamazsa karar insana kalır.
+- **Kapanan hizmet geri gelmez.** Hizmet durdurulmadan önce kilitlenir ve kilit diske yazılır. İstanbul'daki sunucu yeniden başlarsa önce denetleyiciye sorar ve "hayır" yanıtı alır. Bunun için aşağıdaki açılış iznini iki şehirde de kurmalısın.
+- **Kalan farkı ölçer.** Her hizmetin Ankara'da eksik olan verisini 30 saniyede bir ölçer, yazma hızını çıkarır ve sıralamayı buna göre günceller. Ölçüm bozulur ya da eskirse ayardaki tahminden daha iyimser davranmaz.
 - **Eksik veriyle kendiliğinden açmaz.** İstanbul susar ve son yazılanlar alınamazsa durur, kararı insana bırakır.
 
 Benzetimdeki 63 denemede (üç olay, yedi hat hızı) bu plan, kabin sırasıyla taşımaya göre 48 kez daha çok değer kurtardı, 14 kez eşit kaldı, 1 kez geride kaldı. Geride kaldığı durumda yangın tahmin edilenden hızlı yayılmıştı.
@@ -50,12 +52,33 @@ Bilgisayarında küçük bir "İstanbul" ve "Ankara" kurar, sahte yangın ölç�
 ```bash
 export TAHLIYE_ANAHTAR=$(openssl rand -hex 32)
 node bin/denetleyici.js --ayar tahliye.json            # prova: komutları yalnızca yazar
-node bin/denetleyici.js --ayar tahliye.json --gercek   # komutları çalıştırır
+node bin/denetleyici.js --ayar tahliye.json --gercek --ilk-kurulum   # ilk kez: komutları çalıştırır
+node bin/denetleyici.js --ayar tahliye.json --gercek   # sonraki açılışlar
 node bin/denetleyici.js --sensor isi-A1                # sensöre verilecek anahtar
 ```
 
 3. Sensör ağ geçidi `POST /olcum` adresine `{"id","deger","zaman","sira"}` yollar, gövdenin HMAC-SHA256 imzasını `x-imza` başlığına koyar.
 4. `operator` kimliğiyle yollanan `"komut":"dur"` tahliyeyi durdurur, `"devam"` sürdürür. `istanbul` kimliğiyle düzenli gelen mesaj, binanın hâlâ ayakta olduğunu bildirir.
+
+### Açılış izni (kilit)
+
+İki şehirde de hizmet açılmadan hemen önce `bin/izin.js` çalışmalı. systemd için hazır ek dosya: [`ornek/tahliye-izin.conf`](ornek/tahliye-izin.conf).
+
+```bash
+node bin/denetleyici.js --sensor izin        # sunuculara verilecek anahtar (TAHLIYE_IZIN)
+node bin/izin.js --adres https://denetleyici.ornek --hizmet odeme --yer istanbul
+```
+
+Çıkış kodu 0 ise açılabilir, 1 ise açılamaz, 255 ise yanıt alınamamıştır ve hizmet yine açılmaz. Kilidi yalnızca `operator` kaldırır:
+
+| Komut | Ne zaman |
+|---|---|
+| `{"komut":"ankarada-ac","hizmet":"odeme","istanbulKapali":true}` | Karar insana kaldı ve İstanbul'un kapalı olduğundan eminsin |
+| `{"komut":"normale-don","ankaraKapali":true}` | Tehlike geçti, Ankara kapatıldı, veri İstanbul'a geri alındı |
+
+### Veri farkını ölçme
+
+Hizmete `olc` komutu ekle; Ankara'da eksik olan veriyi MB olarak tek sayı yazmalı. rsync için hazır örnek: [`ornek/olc-rsync.js`](ornek/olc-rsync.js). Veritabanında çoğaltma gecikmesini veren kendi sorgunu kullan. Aralık `olcAralik` ile değişir, sonuç `GET /durum` yanıtında görünür.
 
 ## Güvenlik
 
@@ -70,7 +93,11 @@ node bin/denetleyici.js --sensor isi-A1                # sensöre verilecek anah
 - Gerçek sensörle, gerçek yangında ya da iki gerçek veri merkezi arasında denenmedi. Aynı bilgisayardaki süreçlerle ve benzetimle denendi.
 - Eşikler ve yayılma hızı örnektir. Yangın, elektrik ve yapı uzmanları belirlemeli, düzenli tatbikat yapılmalıdır.
 - Büyük depremde hat ilk saniyelerde kopabilir. O zaman yalnızca önceden çoğaltılmış veri kalır.
-- Aynı anda tek hizmet taşınır. İstanbul'a geri dönüş otomatik değildir.
+- **Kilit, izne uyan sunucuyu durdurur.** `izin.js` kurulmamışsa ya da biri hizmeti elle açarsa engelleyemez. Kritik veritabanında yanına depolama, ağ ya da küme düzeyinde kesme (fencing) de kurulmalı.
+- Denetleyici kapalıyken çalışan hizmet etkilenmez, ama kapanmış bir hizmet yeniden açılamaz. Denetleyiciyi ve durum dosyasını yedekle; denetleyicinin kendisi yedekli çalışmaz.
+- systemd ek dosyasının yalnızca söz dizimi denetlendi, gerçek bir sunucu yeniden başlatılarak denenmedi.
+- rsync ölçümü değişen dosyanın tamamını sayar; büyük dosyadaki küçük değişiklikte gerçekten yüksek çıkar.
+- Aynı anda tek hizmet taşınır. İstanbul'a geri dönüşte veriyi geri almak insanın işidir.
 - **Can güvenliği önce gelir.** Yangın alarmı, söndürme sistemi, tahliye planı ve 112'nin yerini tutmaz.
 
 ## Test

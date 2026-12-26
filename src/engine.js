@@ -103,10 +103,13 @@
       }
     }
     // Sıra: hepsi yetişmeye devam ettiği sürece en önemli olan öne alınır; tahmin yanılırsa en değerlisi çoktan gitmiş olur.
-    const kalan = new Set(secim), sira = []; let gecen = 0;
+    // Bir hizmet, ona bağlı olanların önemini devralır ve onlardan önce gider; yoksa bağlı olan kapanıp Ankara'da boş yere bekler.
+    const kalan = new Set(secim), sira = [], etkin = isler.map((j) => j.onem); let gecen = 0;
+    for (let d = true; d;) { d = false; for (const i of secim) for (const b of bag[i]) if (etkin[b] < etkin[i]) { etkin[b] = etkin[i]; d = true; } }
+    const bekler = (i) => bag[i].some((b) => kalan.has(b)) ? 1 : 0;
     const oncelik = (a, b) => isler[b].onem - isler[a].onem || isler[a].sure - isler[b].sure || a - b;
     while (kalan.size) {
-      const uygun = [...kalan].sort(oncelik).find((i) => {
+      const uygun = [...kalan].sort((a, b) => etkin[b] - etkin[a] || bekler(a) - bekler(b) || oncelik(a, b)).find((i) => {
         let t = gecen + isler[i].sure; if (t > isler[i].son) return false;
         for (const k of edf) if (k !== i && kalan.has(k)) { t += isler[k].sure; if (t > isler[k].son) return false; } return true;
       });

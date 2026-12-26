@@ -34,7 +34,7 @@ function denetle(ayar) {
   const renk = new Map(); const gez = (x) => { if (renk.get(x) === 1) return true; if (renk.get(x) === 2) return false; renk.set(x, 1); const h = H.find((y) => y.id === x); const c = (h && h.bagli || []).some(gez); renk.set(x, 2); return c; };
   if (H.some((h) => gez(h.id))) hata.push('hizmetler birbirine halka biçiminde bağlı');
   for (const s of S) if (OZEL.includes(s.id)) hata.push(`${s.id}: bu ad sisteme ayrılmış`);
-  for (const h of H) if (h.olc !== undefined && (!Array.isArray(h.olc) || !h.olc.length || !h.olc.every((x) => typeof x === 'string'))) hata.push(`${h.id}: olc komutu metin listesi olmalı`);
+  for (const h of H) for (const k of ['olc', 'dogrula', 'kes']) if (h[k] !== undefined && (!Array.isArray(h[k]) || !h[k].length || !h[k].every((x) => typeof x === 'string'))) hata.push(`${h.id}: ${k} komutu metin listesi olmalı`);
   if (ayar.olcAralik !== undefined && !(ayar.olcAralik >= 1)) hata.push('olcAralik en az 1 saniye olmalı');
   for (const s of S) if ((s.tur === 'isi' || s.tur === 'duman') && !ks.has(s.kabin)) hata.push(`${s.id}: kabin tanımlı değil`);
   if (hata.length) throw new Error('Ayar dosyası hatalı:\n- ' + hata.join('\n- '));
@@ -45,7 +45,7 @@ class Denetleyici {
   constructor(ayar, { ana, gercek = false, yaz = () => {}, saat = () => Date.now() / 1000 } = {}) {
     if (!ana || ana.length < 32) throw new Error('TAHLIYE_ANAHTAR en az 32 karakter olmalı.');
     this.a = denetle(ayar); this.ana = ana; this.gercek = gercek; this.yaz = yaz; this.saat = saat;
-    this.olcum = new Map(); this.sira = new Map(); this.d = null; this.fren = false; this.mesgul = false; this.sonKalp = saat();
+    this.olcum = new Map(); this.sira = new Map(); this.d = null; this.fren = false; this.mesgul = false; this.sonKalp = this.basladi = saat();
     this.h = new Map(ayar.hizmetler.map((h) => [h.id, { ...h, bagli: h.bagli || [], durum: 'istanbul', deneme: 0, kilit: false, hiz: 0 }]));
     if (ayar.durumDosyasi && gercek && fs.existsSync(ayar.durumDosyasi)) { const e = JSON.parse(fs.readFileSync(ayar.durumDosyasi, 'utf8')); for (const [k, v] of Object.entries(e.hizmet || {})) if (this.h.has(k)) this.h.get(k).durum = v === 'aciliyor' ? 'hazir' : v; if (e.seviye === 2) this.d = { seviye: 2, tur: e.tur, sebep: 'Yeniden başlatıldı, tahliye sürüyor', kaynak: null, t0: saat(), son: new Map(), pga: 0 }; this.fren = !!e.fren; for (const h of this.h.values()) h.kilit = h.durum !== 'istanbul' || (e.kilit || []).includes(h.id); }
   }
@@ -60,7 +60,7 @@ class Denetleyici {
     if (!m || typeof m.id !== 'string') return 'okunamadı';
     const s = this.a.sensorler.find((x) => x.id === m.id), ozel = m.id === 'istanbul' || m.id === 'operator';
     if (!esit(gelenImza || '', imza(anahtar(this.ana, m.id), govde)) || (!s && !ozel)) return 'imza geçersiz';
-    if (!Number.isFinite(m.zaman) || Math.abs(this.saat() - m.zaman) > 30) return 'zamanı eski';
+    if (!Number.isFinite(m.zaman) || Math.abs(this.saat() - m.zaman) > 30 || m.zaman < this.basladi) return 'zamanı eski';   // sıra numaraları bellekte: yeniden başlayınca önceki mesajlar tekrar oynatılamasın
     if (!Number.isSafeInteger(m.sira) || m.sira <= (this.sira.get(m.id) ?? -1)) return 'yinelenen mesaj';
     if (s && !Number.isFinite(m.deger)) return 'ölçüm yok';
     this.sira.set(m.id, m.sira);
@@ -98,7 +98,7 @@ class Denetleyici {
   normaleDon(m) {
     if (m.ankaraKapali !== true) return 'ankaraKapali onayı gerekli'; if (this.mesgul || [...this.h.values()].some((h) => h.durum === 'aciliyor')) return 'süren iş var';
     const d = T.degerlendir([...this.olcum.values()], this.a.kabinler, this.saat(), null, this.a.esikler); if (d.seviye) return 'sensörler hâlâ tehlike bildiriyor';
-    this.d = null; this.fren = false; for (const h of this.h.values()) Object.assign(h, { durum: 'istanbul', kilit: false, onKopya: false, kapandi: false, deneme: 0, olculen: null, hiz: 0 });
+    this.d = null; this.fren = false; for (const h of this.h.values()) Object.assign(h, { durum: 'istanbul', kilit: false, onKopya: false, kapandi: false, deneme: 0, sonHata: 0, olculen: null, hiz: 0 });
     this.sakla(); this.yaz("Operatör normale döndürdü, kilitler kalktı, hizmetlerin yeri yine İstanbul"); return null;
   }
   /**
@@ -160,7 +160,11 @@ class Denetleyici {
       this.kilitle(h);                                     // önce kilit: durdurulduğu anla kilitlendiği an arasında yeniden açılamasın
       if (!await this.kos(h, 'durdur')) { h.deneme++; if (this.sustu()) this.insan(h, 'kapandığı doğrulanamadı, son yazılanlar eksik olabilir'); return; }
       h.kapandi = true;
-      if (!await this.kopya(h)) { h.deneme++; if (this.sustu()) this.insan(h, 'son fark alınamadı'); return; }
+      // Hizmet artık iki şehirde de kapalı: sonsuza kadar denemek yerine birkaç denemeden sonra insana haber verilir.
+      const olmadi = (neden) => { h.deneme++; h.sonHata = (h.sonHata || 0) + 1; if (this.sustu() || h.sonHata >= 5) this.insan(h, neden); };
+      if (!await this.kopya(h)) return olmadi('son fark alınamadı');
+      if (h.dogrula && !await this.kos(h, 'dogrula')) return olmadi("Ankara'daki kopya İstanbul'dakiyle aynı çıkmadı");
+      if (h.kes && !await this.kos(h, 'kes')) return olmadi("İstanbul'un erişimi kesilemedi");
       h.durum = 'hazir'; this.yaz(`${h.id} İstanbul'da kapandı, verisi Ankara'da`); this.sakla(); this.acilabilenler();
     } finally { this.mesgul = false; }
   }

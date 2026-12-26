@@ -34,6 +34,12 @@ test('plan kaba kuvvetle aynı değeri bulur, sırası süreye uyar, bağımlıl
   }
   assert.ok(zor > 100);
 });
+test('bağlı olunan hizmet önce gider ve bağlı olanın önemini devralır; süre yetmiyorsa kurtarmak önceliklidir', () => {
+  const j = (id, sure, son, onem, bagli = []) => ({ id, sure, son, onem, bagli });
+  assert.deepEqual(T.planla([j('kimlik', 2, 130, 5), j('odeme', 0, 75, 5, ['kimlik']), j('arsiv', 0, 130, 1)]).sira, ['kimlik', 'odeme', 'arsiv']);
+  assert.deepEqual(T.planla([j('site', 1, 99, 4), j('odeme', 1, 99, 5, ['ara']), j('ara', 1, 99, 2, ['dns']), j('dns', 1, 99, 1)]).sira, ['dns', 'ara', 'odeme', 'site']);
+  assert.deepEqual(T.planla([j('kimlik', 50, 130, 5), j('odeme', 10, 20, 5, ['kimlik'])]).sira, ['odeme', 'kimlik']);
+});
 test('süre bolken en önemli olan önce gider; çok hizmette de plan geçerlidir', () => {
   assert.deepEqual(T.planla([{ id: 'a', sure: 5, son: 1e9, onem: 1 }, { id: 'b', sure: 50, son: 1e9, onem: 5 }, { id: 'c', sure: 5, son: 1e9, onem: 3 }]).sira, ['b', 'c', 'a']);
   const r = rng(5), J = Array.from({ length: 60 }, (_, i) => ({ id: 'h' + i, sure: 1 + r() * 20, son: r() * 400, onem: 1 + Math.floor(r() * 5), bagli: i > 5 && r() < 0.3 ? ['h' + Math.floor(r() * i)] : [] })), t0 = performance.now(), p = T.planla(J);

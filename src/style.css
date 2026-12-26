@@ -1,0 +1,21 @@
+/* Sabah ışığı, soğuk mavi zemin. Tek sıcak renk ateşindir. */
+:root { --bg: #cfe3ee; --ink: #0d2433; --soft: #3f5b6b; --fire: #d8330a; --ok: #0a6b4b; --card: #e8f3f9; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+header, main { max-width: 1180px; margin: 0 auto; padding: 0 18px; } header { padding-top: clamp(22px, 4vw, 44px); }
+h1 { font-size: clamp(2.5rem, 10.5vw, 5.6rem); line-height: .94; letter-spacing: -.045em; font-weight: 850; margin: 0 0 12px; }
+header p { font-size: clamp(1.08rem, 3vw, 1.35rem); max-width: 34em; margin: 0 0 18px; } h2 { font-size: 1.45rem; letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.25; }
+.tabs, .sw { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; font-weight: 650; min-height: 46px; padding: 8px 16px; border: 2px solid var(--ink); border-radius: 23px; background: transparent; color: var(--ink); cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.scene { max-width: 1500px; margin: 14px auto 0; } #c { display: block; width: 100%; }
+#now { max-width: 1180px; margin: 0 auto; padding: 0 18px; min-height: 3em; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; } #now.kirmizi { color: #a82200; } #now.sari { color: #6b4a00; }
+.play { display: flex; align-items: center; gap: 12px; max-width: 760px; margin: 0 auto; padding: 0 18px; } .play input { flex: 1; } .play output { font-variant-numeric: tabular-nums; font-weight: 650; min-width: 3.2em; text-align: right; } #pp { min-width: 50px; padding: 0; }
+input[type=range] { accent-color: var(--ink); height: 44px; width: 100%; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 6px 40px; align-items: end; margin: 22px 0 30px; } .opts label { font-weight: 650; }
+ul, ol { list-style: none; margin: 0 0 40px; padding: 0; } #list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 4px 28px; }
+#list li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 9px 0 10px; } #list b { font-weight: 700; } #list span { font-weight: 600; } #list .s-ankara { color: var(--ok); } #list .s-yandi { color: #a82200; }
+#list i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: #a9c6d6; overflow: hidden; margin-top: 4px; } #list i::before { content: ""; display: block; height: 100%; width: 100%; background: var(--r); transform: scaleX(var(--p)); transform-origin: left; }
+#log li { display: grid; grid-template-columns: 4em 1fr; padding: 5px 0; } #log time { font-variant-numeric: tabular-nums; color: var(--soft); } #log .kirmizi { color: #a82200; font-weight: 650; } #log .yesil { color: var(--ok); font-weight: 650; }
+.use { background: var(--ink); color: var(--card); border-radius: 14px; padding: 24px clamp(16px, 4vw, 34px) 14px; } .use p { max-width: 42em; margin: 10px 0; } .use a { color: #8fd8ff; font-weight: 650; } pre { overflow-x: auto; background: #1a3547; border-radius: 8px; padding: 12px; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.soft { color: var(--soft); max-width: 46em; margin: 24px 0 60px; } :focus-visible { outline: 4px solid #0b57d0; outline-offset: 2px; }

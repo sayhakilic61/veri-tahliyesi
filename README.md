@@ -21,13 +21,16 @@ flowchart LR
     O -->|iki ya da fazla| P[Teyit: her kabinin<br/>kalan süresini tahmin et]
     P --> E[Yetişebilecek en değerli<br/>hizmetleri seç]
     E --> F[Kilitle, İstanbul'da kapat,<br/>son farkı al]
-    F --> A[Ankara'da aç,<br/>yanıtını doğrula]
+    F --> D[Kopyayı doğrula,<br/>eski erişimi kes]
+    D --> A[Ankara'da aç,<br/>yanıtını doğrula]
 ```
 
 - **Önem tek başına yetmez.** Çok önemli ama yetişmeyecek bir hizmet, kurtulabilecek beş hizmetin yolunu kesebilir. Plan önemi, kabinin ateşe uzaklığını, veri miktarını ve hizmetlerin birbirine bağını birlikte hesaplar. 14 hizmete kadar en iyi planı bulur; 400 rastgele durumda kaba kuvvetle karşılaştırılmıştır.
 - **Bozuk sensör felaket başlatmaz.** Tek sensör ne ölçerse ölçsün yalnızca önden kopyalama başlar.
 - **Ankara, İstanbul kapanmadan açılmaz.** Kapandığı doğrulanamazsa karar insana kalır.
 - **Kapanan hizmet geri gelmez.** Hizmet durdurulmadan önce kilitlenir ve kilit diske yazılır. İstanbul'daki sunucu yeniden başlarsa önce denetleyiciye sorar ve "hayır" yanıtı alır. Bunun için aşağıdaki açılış iznini iki şehirde de kurmalısın.
+- **Bozuk kopyayı açmaz.** `dogrula` komutu verirsen iki taraftaki veri karşılaştırılmadan Ankara açılmaz.
+- **Eski tarafın erişimini keser.** `kes` komutu verirsen İstanbul'un depolama ya da ağ erişimi kesilmeden Ankara açılmaz. İkisi de beş kez başarısız olursa karar insana kalır.
 - **Kalan farkı ölçer.** Her hizmetin Ankara'da eksik olan verisini 30 saniyede bir ölçer, yazma hızını çıkarır ve sıralamayı buna göre günceller. Ölçüm bozulur ya da eskirse ayardaki tahminden daha iyimser davranmaz.
 - **Eksik veriyle kendiliğinden açmaz.** İstanbul susar ve son yazılanlar alınamazsa durur, kararı insana bırakır.
 
@@ -76,6 +79,15 @@ node bin/izin.js --adres https://denetleyici.ornek --hizmet odeme --yer istanbul
 | `{"komut":"ankarada-ac","hizmet":"odeme","istanbulKapali":true}` | Karar insana kaldı ve İstanbul'un kapalı olduğundan eminsin |
 | `{"komut":"normale-don","ankaraKapali":true}` | Tehlike geçti, Ankara kapatıldı, veri İstanbul'a geri alındı |
 
+### Doğrulama ve erişimi kesme
+
+```json
+"dogrula": ["node", "ornek/dogrula-rsync.js", "yedek@istanbul.ornek:/srv/odeme/", "/srv/odeme/"],
+"kes": ["/opt/araclar/istanbul-erisimini-kes", "odeme"]
+```
+
+`dogrula` dosyaların özetini karşılaştırır; büyük veride uzun sürer ve hizmet bu sırada kapalıdır. `kes` için kendi aracını yaz: depolama iznini kaldırmak, switch portunu ya da güvenlik duvarı kuralını kapatmak gibi. İşi bittiğinde 0 ile çıkmalıdır. Normale dönerken erişimi yeniden açmak insanın işidir.
+
 ### Veri farkını ölçme
 
 Hizmete `olc` komutu ekle; Ankara'da eksik olan veriyi MB olarak tek sayı yazmalı. rsync için hazır örnek: [`ornek/olc-rsync.js`](ornek/olc-rsync.js). Veritabanında çoğaltma gecikmesini veren kendi sorgunu kullan. Aralık `olcAralik` ile değişir, sonuç `GET /durum` yanıtında görünür.
@@ -93,9 +105,9 @@ Hizmete `olc` komutu ekle; Ankara'da eksik olan veriyi MB olarak tek sayı yazma
 - Gerçek sensörle, gerçek yangında ya da iki gerçek veri merkezi arasında denenmedi. Aynı bilgisayardaki süreçlerle ve benzetimle denendi.
 - Eşikler ve yayılma hızı örnektir. Yangın, elektrik ve yapı uzmanları belirlemeli, düzenli tatbikat yapılmalıdır.
 - Büyük depremde hat ilk saniyelerde kopabilir. O zaman yalnızca önceden çoğaltılmış veri kalır.
-- **Kilit, izne uyan sunucuyu durdurur.** `izin.js` kurulmamışsa ya da biri hizmeti elle açarsa engelleyemez. Kritik veritabanında yanına depolama, ağ ya da küme düzeyinde kesme (fencing) de kurulmalı.
+- **Kilit, izne uyan sunucuyu durdurur.** `izin.js` kurulmamışsa ya da biri hizmeti elle açarsa engelleyemez. Kritik veritabanında `kes` komutuyla depolama ya da ağ düzeyinde kesme (fencing) de kurulmalı.
 - Denetleyici kapalıyken çalışan hizmet etkilenmez, ama kapanmış bir hizmet yeniden açılamaz. Denetleyiciyi ve durum dosyasını yedekle; denetleyicinin kendisi yedekli çalışmaz.
-- systemd ek dosyasının yalnızca söz dizimi denetlendi, gerçek bir sunucu yeniden başlatılarak denenmedi.
+- systemd ek dosyası CI'da gerçek systemd ile denenir: izin varken açılır, kilitliyken ve denetleyici yokken açılmaz. Sunucunun kendisi yeniden başlatılarak denenmedi. `kes` komutu gerçek depolama ya da ağ cihazıyla denenmedi.
 - rsync ölçümü değişen dosyanın tamamını sayar; büyük dosyadaki küçük değişiklikte gerçekten yüksek çıkar.
 - Aynı anda tek hizmet taşınır. İstanbul'a geri dönüşte veriyi geri almak insanın işidir.
 - **Can güvenliği önce gelir.** Yangın alarmı, söndürme sistemi, tahliye planı ve 112'nin yerini tutmaz.
@@ -104,6 +116,7 @@ Hizmete `olc` komutu ekle; Ankara'da eksik olan veriyi MB olarak tek sayı yazma
 
 ```bash
 node --test tests/*.test.js
+bash tests/systemd.sh      # yalnızca atılabilir bir Linux makinesinde: sudo ile deneme servisi kurar ve siler
 ```
 
 ## Lisans
